@@ -32,8 +32,13 @@ if ! docker info &>/dev/null 2>&1; then
   exit 1
 fi
 
+NvidiaGPU=false
+if nvidia-smi &>/dev/null; then
+  NvidiaGPU=true
+fi
+
 # Install nvidia-container-toolkit if missing (needed for --gpus all)
-if ! dpkg -s nvidia-container-toolkit &>/dev/null; then
+if $NvidiaGPU && ! dpkg -s nvidia-container-toolkit &>/dev/null; then
   echo "==> Installing nvidia-container-toolkit..."
   curl -fsSL https://nvidia.github.io/libnvidia-container/gpgkey |
     sudo gpg --dearmor -o /usr/share/keyrings/nvidia-container-toolkit-keyring.gpg
@@ -77,7 +82,10 @@ fi
 xhost +local:docker 2>/dev/null || true
 
 # GPU flags — requires nvidia-container-toolkit
-GPU_FLAGS="--gpus all --env NVIDIA_DRIVER_CAPABILITIES=all"
+GPU_FLAGS=""
+if $NvidiaGPU; then
+  GPU_FLAGS="--gpus all --env NVIDIA_DRIVER_CAPABILITIES=all"
+fi
 
 echo "==> Starting mfe-driverless-sim container..."
 [ "$EVENT" = shell ] || echo "    event=$EVENT  mode=$MODE  gui=$GUI  laps=$LAPS"

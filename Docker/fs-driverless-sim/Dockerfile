@@ -50,11 +50,15 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 # CUDA 12.8 is the first toolkit with sm_120 (RTX 50-series). The driver comes from the host
 # (run with --gpus all). Without a GPU the node falls back to CPU PCL.
-RUN apt-get update && apt-get install -y --no-install-recommends wget ca-certificates && \
+
+ARG ENABLE_CUDA=true
+RUN if [ "$ENABLE_CUDA" = "true" ]; then \
+    apt-get update && apt-get install -y --no-install-recommends wget ca-certificates && \
     wget -q https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2204/x86_64/cuda-keyring_1.1-1_all.deb && \
     dpkg -i cuda-keyring_1.1-1_all.deb && rm cuda-keyring_1.1-1_all.deb && \
     apt-get update && apt-get install -y --no-install-recommends cuda-toolkit-12-8 && \
-    rm -rf /var/lib/apt/lists/*
+    rm -rf /var/lib/apt/lists/*; \
+    fi
 ENV PATH=/usr/local/cuda/bin:${PATH}
 
 RUN rosdep init 2>/dev/null || true && rosdep update
