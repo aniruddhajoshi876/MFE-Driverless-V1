@@ -1,9 +1,10 @@
 """
-AMK DD5-14-10-POW in-hub drivetrain model (4 motors, datasheet A2370DD-18600-B5).
+Four-motor AMK DD5-14-10-POW (A2370DD-18600-B5) and Fischer TI085 models.
 
 Vehicle numbers (gear ratio, wheel radius, mass, power cap, tire mu) are placeholders, exposed as bridge ROS params.
 """
 import math
+from dataclasses import dataclass
 
 # AMK DD5-14-10-POW datasheet constants, not tunable.
 CONTINUOUS_STALL_TORQUE_NM = 13.8
@@ -119,3 +120,62 @@ class AMKDrivetrainModel:
         if requested_decel <= regen_decel:
             return requested_decel
         return min(max_decel, requested_decel)
+
+
+@dataclass
+class FischerDrivetrainModel:
+    """Four TI085 motors, using the approximate 600 V peak envelope.
+
+    Reference: TI085-052-070-04B7S-07S04BE2, 2018-09-28, pp. 1 and 3.
+    Assumes field weakening and ideal gearing. No thermal or peak-time model.
+    Vehicle defaults follow bridge_node.py and mfe_bringup/config/vehicle.yaml.
+    """
+
+    gear_ratio: float = 14.0
+    wheel_radius_m: float = 0.2525
+    vehicle_mass_kg: float = 225.0
+    max_system_power_w: float = 80_000.0
+    tire_mu: float = 1.4
+    wheelbase_m: float = 1.56
+    max_steering_deg: float = 28.0
+
+    PEAK_TORQUE_NM = 29.1
+    PEAK_POWER_W = 35_366.0
+    MAX_RPM = 20_000.0
+
+    def compute_acceleration(self, throttle: float, brake: float, steering: float,
+                             vehicle_speed_ms: float) -> float:
+        """Signed longitudinal acceleration in m/s^2 for forward motion.
+
+        Pedals use [0, 1], steering uses [-1, 1]. Brake overrides throttle.
+        Speed is the current speed in m/s. The bridge owns any speed cap.
+        """
+        if not all(math.isfinite(v) for v in (throttle, brake, steering, vehicle_speed_ms)):
+            raise ValueError("Commands and speed must be finite")
+        throttle = max(0.0, min(1.0, throttle))
+        brake = max(0.0, min(1.0, brake))
+        steering = max(-1.0, min(1.0, steering))
+        speed = max(0.0, vehicle_speed_ms)
+
+        # Bicycle model: turning uses part of the available tire grip.
+        angle = steering * math.radians(self.max_steering_deg)
+        lateral = speed ** 2 * math.tan(angle) / self.wheelbase_m
+        grip = self.tire_mu * 9.81
+        longitudinal = math.sqrt(max(0.0, grip ** 2 - lateral ** 2))
+
+        if brake > 0.0:
+            return -min(brake * grip, longitudinal) if speed > 0.0 else 0.0
+
+        omega = speed * self.gear_ratio / self.wheel_radius_m
+        if omega >= self.MAX_RPM * _RPM_TO_RAD_S:
+            return 0.0
+
+        # Each motor is torque limited at launch and power limited at speed.
+        available = self.PEAK_TORQUE_NM
+        if omega > 0.0:
+            available = min(available, self.PEAK_POWER_W / omega)
+        total_torque = N_MOTORS * throttle * available
+        if omega > 0.0:
+            total_torque = min(total_torque, self.max_system_power_w / omega)
+        force = total_torque * self.gear_ratio / self.wheel_radius_m
+        return min(force / self.vehicle_mass_kg, longitudinal)
