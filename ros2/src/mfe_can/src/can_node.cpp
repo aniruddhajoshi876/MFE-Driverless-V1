@@ -3,7 +3,7 @@
 class CanNode : public rclcpp::Node
 {
 public:
-    explicit CanNode() : rclcpp::Node("can_node"), mCanDriver("vcan0")
+    explicit CanNode() : rclcpp::Node("can_node"), mCanDriver(this->declare_parameter<std::string>("can_interface", "vcan0"))
     {
         /*
             1. subscribe to /control/command topic  
