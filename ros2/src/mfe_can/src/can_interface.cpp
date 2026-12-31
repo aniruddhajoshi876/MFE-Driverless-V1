@@ -71,15 +71,12 @@ int CanDriver::receive(CanFrame& iMessage)
             return 1;
     }
 
-    iMessage =
-    {
-        .id = frame.can_id,
-        .len = frame.len,
-    };
+    iMessage.len = frame.len;
+    iMessage.id = frame.can_id;
     memcpy(iMessage.data, frame.data, frame.len);
     std::string str(reinterpret_cast<const char*>(frame.data), frame.len);
     
-    printf("Id: %u, Data: %s, Len: %d\r\n", frame.can_id, str.c_str(), frame.len);
+    // printf("Id: %u, Data: %s, Len: %d\r\n", frame.can_id, str.c_str(), frame.len);
     return 0;
 }
 

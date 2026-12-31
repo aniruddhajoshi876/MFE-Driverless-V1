@@ -1,15 +1,31 @@
 {
-        "version": "2.0.0",
-        "tasks": [
-                {
-                        "label": "build",
-                        "type": "shell",
-                        "command": "colcon build --cmake-args '-DCMAKE_BUILD_TYPE=Debug'"
-                },
-                {
-                        "label": "test",
-                        "type": "shell",
-                        "command": "colcon test && colcon test-result"
-                }
-        ]
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "build",
+            "type": "shell",
+            "command": "source /opt/ros/humble/setup.bash && colcon build --packages-select mfe_can --cmake-args -DCMAKE_BUILD_TYPE=Debug",
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            },
+            "problemMatcher": "$gcc"
+        },
+        {
+            "label": "test",
+            "type": "shell",
+            "command": "source /opt/ros/humble/setup.bash && source install/setup.bash && colcon test && colcon test-result",
+            "group": "test",
+            "problemMatcher": []
+        }
+    ],
+    "options": {
+        "cwd": "${workspaceFolder}/ros2",
+        "shell": {
+            "executable": "/bin/bash",
+            "args": [
+                "-c"
+            ]
+        }
+    }
 }

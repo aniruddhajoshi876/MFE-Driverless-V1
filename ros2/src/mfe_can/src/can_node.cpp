@@ -7,7 +7,16 @@ public:
     {
         startRxAsync();
     }
-    ~CanNode();
+    ~CanNode()
+    {
+        running = false;
+        
+        if (rxThread.joinable())
+        {
+            rxThread.join();
+        }
+        
+    }
     std::mutex dataMutex;
     CanFrame mCanMessage={};
 
@@ -41,13 +50,15 @@ private:
 
 int main()
 {
+    rclcpp::init(0, nullptr);
     CanNode wCanNode;
 
     while (1)
     {
+        {
         std::lock_guard<std::mutex> lock(wCanNode.dataMutex);
-        printf("Rx Message Count: %u", wCanNode.mCanMessage.rxMessageCount);
-        std::lock_guard<std::mutex> unlock(wCanNode.dataMutex);
+        printf("Rx Message Count: %u\n", wCanNode.mCanMessage.rxMessageCount);
+        }
         sleep(1);
     }
 

@@ -1,0 +1,32 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Debug can_node (Docker)",
+            "type": "cppdbg",
+            "request": "launch",
+            "program": "${workspaceFolder}/ros2/install/mfe_can/lib/mfe_can/can_node",
+            "args": [],
+            "stopAtEntry": true,
+            "cwd": "${workspaceFolder}/ros2",
+            "environment": [
+                {
+                    "name": "LD_LIBRARY_PATH",
+                    "value": "/opt/ros/humble/lib/x86_64-linux-gnu:/opt/ros/humble/lib"
+                },
+                {
+                    "name": "AMENT_PREFIX_PATH",
+                    "value": "/opt/ros/humble"
+                },
+                {
+                    "name": "ROS_DISTRO",
+                    "value": "humble"
+                }
+            ],
+            "externalConsole": false,
+            "MIMode": "gdb",
+            "miDebuggerPath": "/usr/bin/gdb",
+            "preLaunchTask": "build"
+        }
+    ]
+}
