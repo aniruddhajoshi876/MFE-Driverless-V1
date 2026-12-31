@@ -26,7 +26,6 @@ struct CanFrame
     uint8_t len;
     uint8_t data[8];
     uint32_t id;
-    uint32_t rxMessageCount;
 };
 
 class CanDriver

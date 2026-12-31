@@ -40,9 +40,11 @@ private:
     {
         while (running)
         {
-            std::lock_guard<std::mutex> lock(dataMutex);
-            mCanDriver.receive(mCanMessage);
-            mCanMessage.rxMessageCount++;
+            {
+                std::lock_guard<std::mutex> lock(dataMutex);
+                mCanDriver.receive(mCanMessage);
+
+            }
         }
     }
 
@@ -56,11 +58,6 @@ int main()
 
     while (1)
     {
-        {
-        std::lock_guard<std::mutex> lock(wCanNode.dataMutex);
-        printf("Rx Message Count: %u\n", wCanNode.mCanMessage.rxMessageCount);
-        }
-        sleep(1);
     }
 
     return 0;
