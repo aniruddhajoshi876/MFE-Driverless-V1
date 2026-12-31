@@ -14,7 +14,7 @@
                 "-c",
                 "if [ -f /.dockerenv ]; then exec bash -c \"$1\"; fi\nif [ \"$(docker inspect -f '{{.State.Running}}' mfe-sim 2>/dev/null)\" = true ]; then container=mfe-sim; else docker start mfe-can-dev >/dev/null || exit 1; container=mfe-can-dev; fi\nexec docker exec -w /root/Develop/MFE-Driverless-V1/ros2 \"$container\" bash -c \"$1\"",
                 "build",
-                "source /opt/ros/humble/setup.bash && colcon build --packages-select mfe_can --cmake-args -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_STANDARD=20 -DCMAKE_CXX_STANDARD_REQUIRED=ON"
+                "source /opt/ros/humble/setup.bash && colcon build --packages-up-to mfe_can --cmake-args -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_STANDARD=20 -DCMAKE_CXX_STANDARD_REQUIRED=ON"
             ],
             "options": {
                 "cwd": "${workspaceFolder}/ros2"

@@ -20,6 +20,7 @@
 #include <chrono>
 #include <memory>
 #include <mutex>
+#include "fs_msgs/msg/control_command.hpp"
 
 struct CanFrame
 {

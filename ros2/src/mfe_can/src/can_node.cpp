@@ -27,6 +27,8 @@ public:
 
 private:
     CanDriver mCanDriver;
+
+    std::shared_ptr<rclcpp::Subscription<fs_msgs::msg::ControlCommand>> ControlCommand_Sub;
     
 
     std::thread rxThread;
