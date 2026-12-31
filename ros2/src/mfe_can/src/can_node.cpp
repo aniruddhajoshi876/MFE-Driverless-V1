@@ -29,8 +29,9 @@ private:
     
     void startRxAsync()
     {
-        rxThread = std::thread(&CanNode::rxAsyncloop, this);
         running = true;
+        rxThread = std::thread(&CanNode::rxAsyncloop, this);
+        
     }
 
 
