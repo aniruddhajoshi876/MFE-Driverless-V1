@@ -5,6 +5,11 @@ class CanNode : public rclcpp::Node
 public:
     explicit CanNode() : rclcpp::Node("can_node"), mCanDriver("vcan0")
     {
+        /*
+            1. subscribe to /control/command topic  
+            2. turn its messages into can frames and transmit through vcan
+            3. observe it in savvyCAN
+        */  
         startRxAsync();
     }
     ~CanNode()

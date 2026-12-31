@@ -1,0 +1,25 @@
+VERSION "MFE HIL prototype 1"
+
+NS_ :
+    CM_
+    VAL_
+
+BS_:
+
+BU_: Driverless ECU
+
+BO_ 256 ControlCommand: 8 Driverless
+ SG_ Throttle : 0|16@1+ (0.0001,0) [0|1] "" ECU
+ SG_ Brake : 16|16@1+ (0.0001,0) [0|1] "" ECU
+ SG_ Steering : 32|16@1- (0.0001,0) [-1|1] "" ECU
+ SG_ EmergencyBrake : 48|1@1+ (1,0) [0|1] "" ECU
+
+BO_ 257 ActuatorCommand: 8 ECU
+ SG_ MotorTorque : 0|16@1- (0.01,0) [-200|200] "Nm" Driverless
+ SG_ Brake : 16|16@1+ (0.0001,0) [0|1] "" Driverless
+ SG_ SteeringAngle : 32|16@1- (0.01,0) [-28|28] "deg" Driverless
+
+CM_ "Virtual HIL prototype. Set unused bits to zero. Confirm IDs and scaling with ECU firmware.";
+CM_ BO_ 256 "Normalized ROS inputs. EmergencyBrake takes priority over throttle. Send throttle 0 and brake 1 when asserted.";
+CM_ BO_ 257 "Per-motor requested torque, normalized brake and road wheel angle with ROS steering sign. Expected every 10 ms. Receiver watchdog 50 ms.";
+VAL_ 256 EmergencyBrake 0 "Inactive" 1 "Requested" ;
